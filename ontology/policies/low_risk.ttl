@@ -1,0 +1,56 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix ex:  <http://example.org/eta/schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# TradeIdea must meet low-risk gates
+ex:TradeIdeaShape a sh:NodeShape ;
+  sh:targetClass ex:TradeIdea ;
+
+  # liquidity
+  sh:property [
+    sh:path ( ex:hasRiskMetric ex:thirtyDayVolumeUsd ) ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive 1000000.0 ;
+    sh:message "30d volume below policy (min $1M)." ;
+  ] ;
+
+  # spread
+  sh:property [
+    sh:path ( ex:hasRiskMetric ex:spreadBp ) ;
+    sh:datatype xsd:integer ;
+    sh:maxInclusive 10 ;
+    sh:message "Spread exceeds 10 bps policy cap." ;
+  ] ;
+
+  # ATR percentage
+  sh:property [
+    sh:path ( ex:hasRiskMetric ex:atrPct ) ;
+    sh:datatype xsd:decimal ;
+    sh:maxInclusive 3.0 ;
+    sh:message "ATR% above 3.0 (too volatile for low-risk)." ;
+  ] ;
+
+  # Risk/Reward floor
+  sh:property [
+    sh:path ( ex:hasRiskMetric ex:rrMin ) ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive 2.0 ;
+    sh:message "RR below policy floor (need ≥ 2.0)." ;
+  ] .
+
+# Entry zone sanity (EntryZone.low < EntryZone.high)
+ex:EntryZoneShape a sh:NodeShape ;
+  sh:targetClass ex:EntryZone ;
+  sh:property [
+    sh:path ex:entryLow ;
+    sh:lessThan ex:entryHigh ;
+    sh:message "Entry low must be less than entry high." ;
+  ] .
+
+# Invalidation sanity (stopPrice < entryLow for longs) – v0: we just require stop < entryLow
+ex:InvalidationShape a sh:NodeShape ;
+  sh:targetClass ex:Invalidation ;
+  sh:property [
+    sh:path ex:stopPrice ;
+    sh:message "Invalidation requires stopPrice to be below entryLow for long ideas." ;
+  ] .

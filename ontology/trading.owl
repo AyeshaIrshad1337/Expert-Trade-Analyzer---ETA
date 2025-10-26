@@ -1,0 +1,56 @@
+Ontology: http://example.org/eta/trading
+
+Prefix: ex: <http://example.org/eta/schema#>
+Prefix: xsd: <http://www.w3.org/2001/XMLSchema#>
+
+### Core classes
+Class: ex:Asset
+Class: ex:TimeFrame
+Class: ex:MarketRegime
+Class: ex:Setup
+  SubClassOf: ex:hasName exactly 1 xsd:string
+Class: ex:BreakoutSetup SubClassOf: ex:Setup
+Class: ex:BreakoutRetestSetup SubClassOf: ex:BreakoutSetup
+Class: ex:RangeEdgeSetup SubClassOf: ex:Setup
+
+Class: ex:EntryZone
+Class: ex:Invalidation
+Class: ex:ExitPlan
+Class: ex:RiskMetric
+Class: ex:TradeIdea
+  SubClassOf:
+    ex:hasAsset exactly 1 ex:Asset,
+    ex:hasTimeFrame exactly 1 ex:TimeFrame,
+    ex:hasSetup some ex:Setup,
+    ex:hasEntryZone exactly 1 ex:EntryZone,
+    ex:hasInvalidation exactly 1 ex:Invalidation,
+    ex:hasExitPlan some ex:ExitPlan,
+    ex:hasRiskMetric some ex:RiskMetric
+
+Class: ex:RiskPolicy
+  SubClassOf:
+    ex:minRR some xsd:decimal,
+    ex:maxATRpct some xsd:decimal,
+    ex:maxSpreadBp some xsd:integer,
+    ex:min30dVolumeUsd some xsd:decimal
+
+### Datatype properties
+DatatypeProperty: ex:hasSymbol Domain: ex:Asset Range: xsd:string
+DatatypeProperty: ex:tfName Domain: ex:TimeFrame Range: xsd:string
+DatatypeProperty: ex:atrPct Domain: ex:RiskMetric Range: xsd:decimal
+DatatypeProperty: ex:spreadBp Domain: ex:RiskMetric Range: xsd:integer
+DatatypeProperty: ex:rrMin Domain: ex:RiskMetric Range: xsd:decimal
+DatatypeProperty: ex:thirtyDayVolumeUsd Domain: ex:RiskMetric Range: xsd:decimal
+
+DatatypeProperty: ex:entryLow Domain: ex:EntryZone Range: xsd:decimal
+DatatypeProperty: ex:entryHigh Domain: ex:EntryZone Range: xsd:decimal
+DatatypeProperty: ex:stopPrice Domain: ex:Invalidation Range: xsd:decimal
+
+### Object properties
+ObjectProperty: ex:hasAsset Domain: ex:TradeIdea Range: ex:Asset
+ObjectProperty: ex:hasTimeFrame Domain: ex:TradeIdea Range: ex:TimeFrame
+ObjectProperty: ex:hasSetup Domain: ex:TradeIdea Range: ex:Setup
+ObjectProperty: ex:hasEntryZone Domain: ex:TradeIdea Range: ex:EntryZone
+ObjectProperty: ex:hasInvalidation Domain: ex:TradeIdea Range: ex:Invalidation
+ObjectProperty: ex:hasExitPlan Domain: ex:TradeIdea Range: ex:ExitPlan
+ObjectProperty: ex:hasRiskMetric Domain: ex:TradeIdea Range: ex:RiskMetric
